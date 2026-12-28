@@ -1,7 +1,8 @@
 from django import forms
 from django.contrib.auth import get_user_model
 
-from apps.membros.models import MensagemWhatsAppVisitante, Membro
+from apps.membros.models import MensagemWhatsAppVisitante, Membro, GrupoMembro
+from django.db.models import Q
 from apps.mobile.models import PedidoOracao
 from apps.membros.services import normalizar_whatsapp
 from apps.accounts.models import UsuarioIgreja
@@ -31,7 +32,9 @@ class MembroForm(forms.ModelForm):
             'cidade',
             'status',
             'cargo',
+            'grupo',
             'batizado',
+            'data_conversao',
             'data_batismo',
             'necessita_cuidado_especial',
             'tipo_cuidado_especial',
@@ -61,8 +64,10 @@ class MembroForm(forms.ModelForm):
             'bairro': forms.TextInput(attrs={'class': 'form-control'}),
             'cidade': forms.TextInput(attrs={'class': 'form-control'}),
             'status': forms.Select(attrs={'class': 'form-select'}),
+            'grupo': forms.Select(attrs={'class': 'form-select'}),
             'cargo': forms.TextInput(attrs={'class': 'form-control'}),
             'batizado': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'data_conversao': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
             'data_batismo': forms.DateInput(
                 format='%Y-%m-%d',
                 attrs={
@@ -83,8 +88,12 @@ class MembroForm(forms.ModelForm):
             ),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, igreja=None, **kwargs):
         super().__init__(*args, **kwargs)
+        igreja_id = igreja.pk if igreja else self.instance.igreja_id
+        grupos = GrupoMembro.objects.filter(igreja_id=igreja_id) if igreja_id else GrupoMembro.objects.none()
+        self.fields['grupo'].queryset = grupos.filter(Q(ativo=True) | Q(pk=self.instance.grupo_id))
+        self.fields['grupo'].empty_label = 'Não informado'
 
         if self.instance and self.instance.tipo_cuidado_especial:
             self.initial['tipo_cuidado_especial'] = [
@@ -219,3 +228,20 @@ class PedidoOracaoForm(forms.ModelForm):
             'pedido': forms.Textarea(attrs={'class': 'form-control', 'rows': 6}),
             'atendido': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
+
+class GrupoMembroForm(forms.ModelForm):
+    class Meta:
+        model = GrupoMembro
+        fields = ('nome', 'ativo')
+        widgets = {'nome': forms.TextInput(attrs={'class': 'form-control'}), 'ativo': forms.CheckboxInput(attrs={'class': 'form-check-input'})}
+
+    def __init__(self, *args, igreja, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.instance.igreja = igreja
+        self.igreja = igreja
+
+    def clean_nome(self):
+        nome = self.cleaned_data['nome'].strip()
+        if GrupoMembro.objects.filter(igreja=self.igreja, nome__iexact=nome).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('Já existe um grupo com este nome nesta igreja.')
+        return nome

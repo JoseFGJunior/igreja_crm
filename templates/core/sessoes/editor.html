@@ -1,0 +1,23 @@
+<script>
+(() => {
+ for (const textarea of document.querySelectorAll('textarea[data-rich-editor]')) {
+  const box=document.createElement('div');box.className='border rounded';
+  const toolbar=document.createElement('div');toolbar.className='d-flex flex-wrap gap-1 p-2 bg-light border-bottom';toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Formatação do texto');
+  const editor=document.createElement('div');editor.className='p-3';editor.contentEditable='true';editor.setAttribute('role','textbox');editor.setAttribute('aria-multiline','true');editor.setAttribute('aria-label',textarea.labels[0]?.textContent || 'Texto');editor.style.minHeight='280px';editor.style.maxHeight='650px';editor.style.overflow='auto';
+  // Server validation also sanitizes every save; the editor never accepts remote images.
+  const parsed=new DOMParser().parseFromString(textarea.value,'text/html');
+  const allowed=new Set(['P','DIV','BR','H2','H3','STRONG','B','EM','I','UL','OL','LI','BLOCKQUOTE']);
+  for(const node of [...parsed.body.querySelectorAll('*')]) {if(!allowed.has(node.tagName)){node.replaceWith(document.createTextNode(node.textContent));}else{for(const attr of [...node.attributes])node.removeAttribute(attr.name);}}
+  editor.innerHTML=parsed.body.innerHTML;
+  for(const [label,cmd,arg] of [['Negrito','bold'],['Itálico','italic'],['Título','formatBlock','h2'],['Parágrafo','formatBlock','p'],['Lista','insertUnorderedList'],['Numerar','insertOrderedList']]) {
+   const button=document.createElement('button');button.type='button';button.className='btn btn-sm btn-outline-secondary';button.textContent=label;
+   button.addEventListener('mousedown',event=>event.preventDefault());button.addEventListener('click',()=>{editor.focus();document.execCommand(cmd,false,arg||null);textarea.value=editor.innerHTML;});toolbar.append(button);
+  }
+  editor.addEventListener('input',()=>{textarea.value=editor.innerHTML;});
+  editor.addEventListener('paste',event=>{event.preventDefault();document.execCommand('insertText',false,event.clipboardData.getData('text/plain'));textarea.value=editor.innerHTML;});
+  editor.addEventListener('drop',event=>event.preventDefault());
+  box.append(toolbar,editor);textarea.before(box);textarea.hidden=true;textarea.required=false;
+  textarea.form.addEventListener('submit',()=>{textarea.value=editor.innerHTML;});
+ }
+})();
+</script>

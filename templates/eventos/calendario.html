@@ -20,7 +20,7 @@
     <h5 class="mb-3">Próximos eventos</h5>
     {% for evento in proximos_eventos %}
         <a href="{% url 'evento_detail' evento.pk %}" class="d-flex justify-content-between border-bottom py-2 text-decoration-none text-body">
-            <span><strong>{{ evento.data|date:'d/m/Y' }}</strong>{% if evento.hora_inicio %} — {{ evento.hora_inicio|time:'H:i' }}{% endif %}<br>{{ evento.titulo }}</span>
+            <span><strong>{{ evento.data|date:'d/m/Y' }}</strong>{% if evento.hora_inicio %} — {{ evento.hora_inicio|time:'H:i' }}{% endif %}<br>{{ evento.titulo }}{% if evento.categoria == "ESPECIAL" %}<br><small class="text-muted">{{ evento.status_publicacao }}</small>{% endif %}</span>
             <span class="text-muted align-self-center">{{ evento.get_categoria_display }}</span>
         </a>
     {% empty %}<p class="text-muted mb-0">Nenhum próximo evento cadastrado.</p>{% endfor %}

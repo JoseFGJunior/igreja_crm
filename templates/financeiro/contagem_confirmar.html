@@ -1,0 +1,14 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<h4>Conferir contagem antes de salvar</h4><p class="text-muted">{{ igreja.nome }}</p>
+<div class="alert alert-info">Nenhum valor foi lançado ainda. Confira os dados e confirme para registrar uma única entrada financeira.</div>
+<div class="card"><div class="card-body"><dl><dt>Data da arrecadação</dt><dd>{{ dados.data_arrecadacao|date:'d/m/Y' }}</dd><dt>Conferido por</dt><dd style="white-space:pre-wrap;overflow-wrap:anywhere">{{ dados.conferido_por }}</dd></dl>
+<table class="table"><thead><tr><th>Cédula</th><th>Quantidade</th><th class="text-end">Subtotal</th></tr></thead><tbody>{% for linha in linhas %}<tr><td>R$ {{ linha.valor }},00</td><td>{{ linha.quantidade }}</td><td class="text-end">R$ {{ linha.subtotal|floatformat:'2g' }}</td></tr>{% endfor %}</tbody></table>
+<p>Total de cédulas: <strong>{{ total_cedulas }}</strong></p><h3>Total: R$ {{ dados.valor_total|floatformat:'2g' }}</h3>
+<p>Entrada · Dízimo · Dinheiro · Arrecadação de dízimos e ofertas</p>
+{% if dados.observacoes %}<p style="white-space:pre-wrap;overflow-wrap:anywhere">{{ dados.observacoes }}</p>{% endif %}
+<form method="post">{% csrf_token %}{% for nome,valor in valores %}<input type="hidden" name="{{ nome }}" value="{{ valor }}">{% endfor %}
+<div class="form-check my-3"><input class="form-check-input" type="checkbox" name="confirmar_contagem" id="confirmar_contagem" required><label class="form-check-label" for="confirmar_contagem">Conferi as quantidades, o valor e os nomes e confirmo o lançamento financeiro.</label></div>
+<div class="d-flex gap-2 flex-wrap"><button class="btn btn-success" type="submit" name="acao" value="confirmar">Confirmar e salvar</button><button class="btn btn-outline-secondary" type="submit" name="acao" value="editar" formnovalidate>Voltar e corrigir</button></div></form>
+</div></div>
+{% endblock %}

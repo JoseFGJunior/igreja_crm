@@ -15,19 +15,24 @@ class MobileApiTests(TestCase):
 
     def test_palavra_do_dia_exige_publicacao(self):
         palavra = PalavraDoDia.objects.create(igreja=self.igreja, data=date.today(), titulo='Rascunho')
-        self.assertEqual(self.client.get('/api/mobile/v1/palavra-do-dia/').status_code, 404)
+        automatic = self.client.get('/api/mobile/v1/palavra-do-dia/')
+        self.assertEqual(automatic.status_code, 200)
+        self.assertEqual(automatic.json()['origem'], 'automatica')
+        self.assertNotEqual(automatic.json()['titulo'], 'Rascunho')
         palavra.status = PalavraDoDia.STATUS_PUBLICADO
         palavra.publicado = True
         palavra.save()
         response = self.client.get('/api/mobile/v1/palavra-do-dia/')
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()['titulo'], 'Rascunho')
+        self.assertEqual(response.json()['origem'], 'automatica')
+        self.assertNotEqual(response.json()['titulo'], 'Rascunho')
 
     def test_api_isola_conteudo_por_igreja(self):
         PalavraDoDia.objects.create(igreja=self.outra, data=date.today(), titulo='Outra')
         PalavraDoDia.objects.create(igreja=self.igreja, data=date.today(), titulo='Minha', status=PalavraDoDia.STATUS_APROVADO, publicado=True)
         response = self.client.get('/api/mobile/v1/palavra-do-dia/')
-        self.assertEqual(response.json()['titulo'], 'Minha')
+        self.assertEqual(response.json()['origem'], 'automatica')
+        self.assertNotEqual(response.json()['titulo'], 'Minha')
 
     def test_home_agrega_igreja_palavra_e_eventos(self):
         PalavraDoDia.objects.create(igreja=self.igreja, data=date.today(), titulo='Hoje', status=PalavraDoDia.STATUS_APROVADO, publicado=True)
@@ -36,7 +41,7 @@ class MobileApiTests(TestCase):
         payload = response.json()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(payload['igreja']['nome_exibicao'], 'PIB Cruz App')
-        self.assertEqual(payload['palavra_dia']['titulo'], 'Hoje')
+        self.assertEqual(payload['palavra_dia']['origem'], 'automatica')
         self.assertEqual(payload['proximos_eventos'][0]['titulo'], 'Culto')
     def test_pedido_de_oracao_recebe_nome_telefone_e_pedido(self):
         response = self.client.post('/api/mobile/v1/pedidos-oracao/', data={
@@ -68,7 +73,8 @@ class MobileApiTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()['igreja']['nome_exibicao'], 'Outra Igreja App')
-        self.assertEqual(response.json()['palavra_dia']['titulo'], 'Palavra da Outra')
+        self.assertEqual(response.json()['palavra_dia']['origem'], 'automatica')
+        self.assertEqual(response.json()['palavra_dia']['igreja_id'], self.outra.id)
 
     def test_pedido_de_oracao_uses_requested_tenant(self):
         ConfiguracaoApp.objects.create(igreja=self.outra, ativo=True, nome_exibicao='Outra Igreja App')

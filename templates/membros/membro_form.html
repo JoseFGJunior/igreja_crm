@@ -134,9 +134,22 @@
                         </div>
 
                         <div class="col-md-4">
+                            <label class="form-label" for="{{ form.grupo.id_for_label }}">Grupo</label>
+                            {{ form.grupo }}{{ form.grupo.errors }}
+                            <a href="{% url 'membro_grupos' %}" target="_blank" rel="noopener" class="small">Gerenciar grupos</a>
+                            <div class="form-text">Após criar um grupo, reabra esta ficha para atualizar as opções.</div>
+                        </div>
+
+                        <div class="col-md-4">
                             <label class="form-label">Cargo</label>
                             {{ form.cargo }}
                             {{ form.cargo.errors }}
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="{{ form.data_conversao.id_for_label }}">Data de conversão</label>
+                            {{ form.data_conversao }}
+                            {{ form.data_conversao.errors }}
                         </div>
 
                         <div class="col-md-4">

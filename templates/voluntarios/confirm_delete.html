@@ -1,0 +1,8 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<h4>Excluir registro de voluntário</h4>
+<div class="card shadow-sm"><div class="card-body">
+<p>Confirma a exclusão de <strong>{{ registro.voluntario }}</strong> em {{ registro.data|date:'d/m/Y' }} às {{ registro.hora|time:'H:i' }}, no local {{ registro.local }}?</p>
+<form method="post">{% csrf_token %}<a class="btn btn-outline-secondary" href="{% url retorno_nome %}?{{ query }}">Cancelar</a> <button class="btn btn-danger">Confirmar exclusão</button></form>
+</div></div>
+{% endblock %}

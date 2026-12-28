@@ -12,6 +12,7 @@ from django.utils import timezone
 from apps.accounts.models import UsuarioIgreja
 from apps.eventos.forms import EventoForm, EventoImportForm
 from apps.eventos.models import Evento
+from apps.eventos.responsaveis import separar_responsaveis
 from apps.core.views import build_xlsx
 from apps.eventos.importacao import parse_eventos_xlsx
 
@@ -83,11 +84,11 @@ def eventos_exportar_excel_view(request):
     eventos = evento_queryset(igreja).filter(data__range=(inicio, fim)).order_by('data', 'hora_inicio', 'titulo')
     rows = [
         [f'Eventos - {igreja.nome}'],
-        ['Título', 'Descrição', 'Data', 'Hora início', 'Hora fim', 'Local', 'Categoria', 'Observações'],
+        ['Título', 'Dirigente', 'Pregador', 'Descrição', 'Data', 'Hora início', 'Hora fim', 'Local', 'Categoria', 'Observações'],
     ]
     for evento in eventos:
         rows.append([
-            evento.titulo, evento.descricao, evento.data.strftime('%d/%m/%Y'),
+            evento.titulo, evento.dirigente, evento.pregador, evento.descricao, evento.data.strftime('%d/%m/%Y'),
             evento.hora_inicio.strftime('%H:%M') if evento.hora_inicio else '',
             evento.hora_fim.strftime('%H:%M') if evento.hora_fim else '',
             evento.local, evento.get_categoria_display(), evento.observacoes,
@@ -218,6 +219,7 @@ def evento_importar_confirmar_view(request):
         if duplicado:
             ignorados += 1
             continue
-        Evento.objects.create(igreja=igreja, titulo=linha['titulo'], local=linha.get('local', ''), descricao=linha['descricao'], data=data_evento, hora_inicio=inicio, hora_fim=fim, categoria=Evento.CATEGORIA_OUTRO, exibir_site=True)
+        anteriores, _ = separar_responsaveis(linha.get('descricao', ''))
+        Evento.objects.create(dirigente=linha.get('dirigente', anteriores['dirigente']), pregador=linha.get('pregador', anteriores['pregador']), igreja=igreja, titulo=linha['titulo'], local=linha.get('local', ''), descricao=linha['descricao'], data=data_evento, hora_inicio=inicio, hora_fim=fim, categoria=Evento.CATEGORIA_OUTRO, exibir_site=True)
         criados += 1
     return redirect('%s?importados=%d&ignorados=%d' % (reverse('eventos_calendario'), criados, ignorados))

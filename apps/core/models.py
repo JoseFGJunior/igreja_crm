@@ -133,3 +133,41 @@ class AcaoMissionaria(models.Model):
             return ''
 
         return f'https://www.youtube.com/embed/{video_id}'
+
+
+class VersiculoAniversario(models.Model):
+    ordem = models.PositiveSmallIntegerField(unique=True)
+    referencia = models.CharField(max_length=120)
+    texto = models.TextField()
+
+    class Meta:
+        ordering = ['ordem']
+
+
+class SequenciaVersiculoAniversario(models.Model):
+    igreja = models.OneToOneField('igrejas.Igreja',on_delete=models.CASCADE)
+    ultima_ordem = models.PositiveSmallIntegerField(default=0)
+
+
+class MensagemAniversariantesGerada(models.Model):
+    import uuid
+    id = models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    igreja = models.ForeignKey('igrejas.Igreja',on_delete=models.CASCADE)
+    pedido = models.UUIDField()
+    versiculo = models.ForeignKey(VersiculoAniversario,on_delete=models.PROTECT)
+    versiculo_texto = models.TextField()
+    versiculo_referencia = models.CharField(max_length=120)
+    periodo = models.CharField(max_length=10)
+    referencia = models.DateField()
+    inicio = models.DateField()
+    fim = models.DateField()
+    aniversariantes = models.JSONField(default=list)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['igreja','pedido'],name='aniversario_pedido_unico')]
+
+from .sessao_models import SessaoAdministrativa,VersaoAta,DocumentoAta,ConteudoDocumentoAta,AuditoriaSessao
+
+# Registros históricos de gravações: recurso desativado.
+from .sessao_audio_models import GravacaoSessao,TranscricaoSessao

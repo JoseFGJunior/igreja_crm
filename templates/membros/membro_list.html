@@ -19,6 +19,7 @@
         Novo membro
     </a>
     {% if perms.membros.add_membro or perms.membros.change_membro %}
+        <a href="{% url 'membro_grupos' %}" class="btn btn-outline-secondary">Gerenciar grupos</a>
         <a href="{% url 'identificar_membro' %}" class="btn btn-outline-primary">
             <i class="bi bi-camera"></i>
             Identificar por foto
@@ -39,7 +40,7 @@
 
         <form method="get" class="row g-2">
 
-            <div class="col-md-7">
+            <div class="col-md-4">
                 <input
                     type="text"
                     name="q"
@@ -58,6 +59,13 @@
                 </select>
             </div>
 
+            <div class="col-md-3">
+                <select name="grupo" class="form-select" aria-label="Filtrar por grupo">
+                    <option value="">Todos os grupos</option>
+                    <option value="sem-grupo" {% if grupo_filtro == 'sem-grupo' %}selected{% endif %}>Não informado</option>
+                    {% for grupo in grupos %}<option value="{{ grupo.pk }}" {% if grupo_filtro == grupo.pk|stringformat:'s' %}selected{% endif %}>{{ grupo.nome }}{% if not grupo.ativo %} (inativo){% endif %}</option>{% endfor %}
+                </select>
+            </div>
             <div class="col-md-2 d-grid">
                 <button class="btn btn-outline-primary" type="submit">
                     <i class="bi bi-search"></i>
@@ -65,7 +73,7 @@
                 </button>
             </div>
 
-            {% if pesquisa or status %}
+            {% if pesquisa or status or grupo_filtro %}
                 <div class="col-12 d-flex justify-content-end">
                     <a href="{% url 'membro_list' %}" class="btn btn-sm btn-outline-secondary">Limpar filtros</a>
                 </div>
@@ -88,6 +96,7 @@
                     <th>Foto</th>
                     <th>Nome</th>
                     <th>Status</th>
+                    <th>Grupo</th>
                     <th>Telefone</th>
                     <th>Email</th>
                     <th>Cidade</th>
@@ -112,6 +121,7 @@
                         </td>
                         <td>{{ membro.nome }}</td>
                         <td>{{ membro.get_status_display }}</td>
+                        <td>{{ membro.grupo|default:"Não informado" }}</td>
                         <td>{{ membro.telefone|default:"-" }}</td>
                         <td>{{ membro.email|default:"-" }}</td>
                         <td>{{ membro.cidade|default:"-" }}</td>
@@ -150,7 +160,7 @@
                 {% empty %}
 
                     <tr>
-                        <td colspan="8" class="text-center text-muted py-4">
+                        <td colspan="9" class="text-center text-muted py-4">
                             Nenhum membro encontrado.
                         </td>
                     </tr>

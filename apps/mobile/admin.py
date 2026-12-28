@@ -38,4 +38,4 @@ class AcessoAppAdmin(admin.ModelAdmin):
     list_filter = ('igreja', 'canal', 'evento', 'dispositivo', 'acessado_em')
     search_fields = ('igreja__nome', 'visitante_id', 'recurso', 'evento')
     date_hierarchy = 'acessado_em'
-    readonly_fields = ('igreja', 'visitante_id', 'usuario', 'canal', 'evento', 'recurso', 'dispositivo', 'user_agent', 'dados', 'acessado_em')
+    readonly_fields = ('evento_id', 'igreja', 'visitante_id', 'usuario', 'canal', 'evento', 'recurso', 'dispositivo', 'user_agent', 'dados', 'acessado_em')

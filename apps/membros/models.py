@@ -1,7 +1,23 @@
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
+from django.db.models.functions import Lower
+from django.core.exceptions import ValidationError
 from apps.core.models import TenantModel
+
+
+class GrupoMembro(TenantModel):
+    nome = models.CharField('Nome', max_length=80)
+    ativo = models.BooleanField('Ativo', default=True)
+
+    class Meta:
+        ordering = ('nome', 'id')
+        verbose_name = 'Grupo de membros'
+        verbose_name_plural = 'Grupos de membros'
+        constraints = [models.UniqueConstraint(Lower('nome'), 'igreja', name='unique_grupo_membro_igreja_nome')]
+
+    def __str__(self):
+        return self.nome
 
 
 class Membro(TenantModel):
@@ -9,6 +25,7 @@ class Membro(TenantModel):
     STATUS_CHOICES = [
         ('MEMBRO', 'Membro'),
         ('CONGREGADO', 'Congregado'),
+        ('NOVO_CONVERTIDO', 'Novo convertido'),
         ('VISITANTE', 'Visitante'),
         ('INATIVO', 'Inativo'),
     ]
@@ -136,6 +153,8 @@ class Membro(TenantModel):
         default='MEMBRO'
     )
 
+    grupo = models.ForeignKey(GrupoMembro, on_delete=models.PROTECT, related_name='membros', null=True, blank=True, verbose_name='Grupo')
+
     cargo = models.CharField(
         max_length=100,
         blank=True,
@@ -145,6 +164,8 @@ class Membro(TenantModel):
     batizado = models.BooleanField(
         default=False
     )
+
+    data_conversao = models.DateField('Data de conversão', blank=True, null=True)
 
     data_batismo = models.DateField(
         blank=True,
@@ -185,6 +206,11 @@ class Membro(TenantModel):
 
     def __str__(self):
         return self.nome
+
+    def clean(self):
+        super().clean()
+        if self.grupo_id and self.igreja_id and self.grupo.igreja_id != self.igreja_id:
+            raise ValidationError({'grupo': 'Selecione um grupo desta igreja.'})
 
     def get_tipos_cuidado_especial(self):
         if not self.tipo_cuidado_especial:

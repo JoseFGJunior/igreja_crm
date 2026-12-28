@@ -6,13 +6,39 @@
     <div class="row g-3">
         <div class="col-md-8"><label class="form-label">Título</label>{{ form.titulo }}{{ form.titulo.errors }}</div>
         <div class="col-md-4"><label class="form-label">Categoria</label>{{ form.categoria }}{{ form.categoria.errors }}</div>
+        <div class="col-12" id="confirmacoes-evento" {% if form.categoria.value != 'ESPECIAL' %}hidden{% endif %}>
+            <fieldset class="border rounded p-3">
+                <legend class="float-none w-auto fs-6 px-2">Confirmações do Evento Especial</legend>
+                {% if evento.dispensado_confirmacoes %}
+                    <p class="text-muted mb-2">Este evento foi cadastrado antes da nova regra e continua liberado, sem exigir estas confirmações.</p>
+                {% else %}
+                    <p class="text-muted mb-2">Este evento só aparecerá no app público após as duas confirmações. Você pode salvar enquanto estiver pendente.</p>
+                {% endif %}
+                <div class="form-check mb-2">{{ form.aprovacao_pastor }}<label class="form-check-label" for="{{ form.aprovacao_pastor.id_for_label }}">Aprovação do pastor</label>{{ form.aprovacao_pastor.errors }}</div>
+                <div class="form-check">{{ form.pagamento_taxa_confirmado }}<label class="form-check-label" for="{{ form.pagamento_taxa_confirmado.id_for_label }}">Pagamento da taxa confirmado</label>{{ form.pagamento_taxa_confirmado.errors }}</div>
+            </fieldset>
+        </div>
         <div class="col-md-4"><label class="form-label">Data</label>{{ form.data }}{{ form.data.errors }}</div>
         <div class="col-md-4"><label class="form-label">Horário inicial</label>{{ form.hora_inicio }}{{ form.hora_inicio.errors }}</div>
         <div class="col-md-4"><label class="form-label">Horário final</label>{{ form.hora_fim }}{{ form.hora_fim.errors }}</div>
         <div class="col-12"><label class="form-label">Local</label>{{ form.local }}{{ form.local.errors }}</div>
+        <div class="col-md-6"><label class="form-label" for="{{ form.dirigente.id_for_label }}">Dirigente</label>{{ form.dirigente }}{{ form.dirigente.errors }}</div>
+        <div class="col-md-6"><label class="form-label" for="{{ form.pregador.id_for_label }}">Pregador</label>{{ form.pregador }}{{ form.pregador.errors }}</div>
         <div class="col-12"><label class="form-label">Descrição</label>{{ form.descricao }}{{ form.descricao.errors }}</div>
         <div class="col-12"><label class="form-label">Observações</label>{{ form.observacoes }}{{ form.observacoes.errors }}</div>
     </div>
     <div class="d-flex justify-content-end gap-2 mt-4"><a href="{% url 'eventos_calendario' %}" class="btn btn-outline-secondary">Cancelar</a><button class="btn btn-success"><i class="bi bi-check-lg"></i> Salvar</button></div>
 </form></div></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const categoria = document.getElementById('id_categoria');
+    const painel = document.getElementById('confirmacoes-evento');
+    function atualizarConfirmacoes() { painel.hidden = categoria.value !== 'ESPECIAL'; }
+    categoria.addEventListener('change', atualizarConfirmacoes);
+    atualizarConfirmacoes();
+});
+</script>
 {% endblock %}

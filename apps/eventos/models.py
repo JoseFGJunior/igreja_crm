@@ -1,6 +1,15 @@
 from django.db import models
+from django.db.models import Q
 
 from apps.core.models import TenantModel
+
+
+class EventoQuerySet(models.QuerySet):
+    def publicados(self):
+        return self.filter(exibir_site=True).filter(
+            ~Q(categoria='ESPECIAL') | Q(dispensado_confirmacoes=True)
+            | Q(aprovacao_pastor=True, pagamento_taxa_confirmado=True)
+        )
 
 
 class Evento(TenantModel):
@@ -30,8 +39,35 @@ class Evento(TenantModel):
         (CATEGORIA_OUTRO, 'Outro'),
     ]
 
+    objects = EventoQuerySet.as_manager()
+
+    aprovacao_pastor = models.BooleanField('Aprovação do pastor', default=False)
+    pagamento_taxa_confirmado = models.BooleanField('Pagamento da taxa confirmado', default=False)
+    dispensado_confirmacoes = models.BooleanField(default=False, editable=False)
+
+    @property
+    def confirmacoes_necessarias(self):
+        return self.categoria == self.CATEGORIA_ESPECIAL and not self.dispensado_confirmacoes
+
+    @property
+    def status_publicacao(self):
+        if not self.exibir_site:
+            return 'Exibição pública desativada'
+        if self.categoria == self.CATEGORIA_ESPECIAL and self.dispensado_confirmacoes:
+            return 'Liberado: evento anterior à nova regra'
+        if self.confirmacoes_necessarias:
+            if not self.aprovacao_pastor and not self.pagamento_taxa_confirmado:
+                return 'Aguardando aprovação do pastor e confirmação do pagamento'
+            if not self.aprovacao_pastor:
+                return 'Aguardando aprovação do pastor'
+            if not self.pagamento_taxa_confirmado:
+                return 'Aguardando confirmação do pagamento'
+        return 'Liberado para exibição pública'
+
     titulo = models.CharField(max_length=150)
     descricao = models.TextField(blank=True)
+    dirigente = models.CharField('Dirigente', max_length=255, blank=True, default='')
+    pregador = models.CharField('Pregador', max_length=255, blank=True, default='')
     data = models.DateField()
     hora_inicio = models.TimeField(blank=True, null=True)
     hora_fim = models.TimeField(blank=True, null=True)

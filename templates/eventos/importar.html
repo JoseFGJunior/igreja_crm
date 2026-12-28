@@ -31,10 +31,10 @@
         <p>{{ linhas|length }} evento(s) válido(s) encontrado(s).</p>
         <div class="table-responsive">
             <table class="table table-sm align-middle">
-                <thead><tr><th>Data</th><th>Horário</th><th>Evento</th><th>Local</th><th>Descrição</th></tr></thead>
+                <thead><tr><th>Data</th><th>Horário</th><th>Evento</th><th>Local</th><th>Dirigente</th><th>Pregador</th><th>Descrição</th></tr></thead>
                 <tbody>
                 {% for linha in linhas %}
-                    <tr><td>{{ linha.data|date:'d/m/Y' }}</td><td>{{ linha.hora_inicio|slice:':5' }}{% if linha.hora_fim %} às {{ linha.hora_fim|slice:':5' }}{% endif %}</td><td>{{ linha.titulo }}</td><td>{{ linha.local|default:'-' }}</td><td>{{ linha.descricao|linebreaksbr }}</td></tr>
+                    <tr><td>{{ linha.data|date:'d/m/Y' }}</td><td>{{ linha.hora_inicio|slice:':5' }}{% if linha.hora_fim %} às {{ linha.hora_fim|slice:':5' }}{% endif %}</td><td>{{ linha.titulo }}</td><td>{{ linha.local|default:'-' }}</td><td>{{ linha.dirigente|default:"-" }}</td><td>{{ linha.pregador|default:"-" }}</td><td>{{ linha.descricao|linebreaksbr }}</td></tr>
                 {% endfor %}
                 </tbody>
             </table>

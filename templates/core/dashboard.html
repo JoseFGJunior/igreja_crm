@@ -2,6 +2,7 @@
 {% load static %}
 
 {% block content %}
+{% if perms.membros.view_membro %}<div class="d-flex justify-content-end mb-3"><a class="btn btn-outline-primary" href="{% url 'aniversarios_compartilhar' %}"><i class="bi bi-gift"></i> Cartões de aniversariantes para WhatsApp</a></div>{% endif %}
 
 <div class="row mb-4">
 

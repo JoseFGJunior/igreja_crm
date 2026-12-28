@@ -118,5 +118,8 @@ def parse_eventos_xlsx(uploaded_file):
             continue
         dirigente = str(values.get('DIRIGENTE', '')).strip()
         pregador = str(values.get('PREGADOR', '')).strip()
-        parsed.append({'titulo': title[:150], 'local': str(values.get('LOCAL', '')).strip()[:150], 'data': event_date.isoformat(), 'hora_inicio': start.isoformat(), 'hora_fim': end.isoformat() if end else '', 'descricao': 'Dirigente: %s\nPregador: %s' % (dirigente, pregador)})
+        if len(dirigente) > 255 or len(pregador) > 255:
+            errors.append('Linha %d: dirigente e pregador devem ter no máximo 255 caracteres.' % excel_row)
+            continue
+        parsed.append({'titulo': title[:150], 'local': str(values.get('LOCAL', '')).strip()[:150], 'data': event_date.isoformat(), 'hora_inicio': start.isoformat(), 'hora_fim': end.isoformat() if end else '', 'descricao': '', 'dirigente': dirigente, 'pregador': pregador})
     return parsed, errors

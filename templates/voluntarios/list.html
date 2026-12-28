@@ -1,0 +1,29 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
+  <div><h4>Controle de Voluntários</h4><span class="text-muted">{{ igreja.nome }}</span></div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if perms.voluntarios.add_registrovoluntario %}<a class="btn btn-success" href="{% url 'voluntario_create' %}?{{ query }}">Novo voluntário</a>{% endif %}
+    <a class="btn btn-outline-success" href="{% url 'voluntario_export' %}?{{ query }}">Exportar Excel (.xlsx)</a>
+  </div>
+</div>
+<form method="get" class="card card-body shadow-sm mb-4">
+  {{ filtros.non_field_errors }}
+  <div class="row g-3">{% for field in filtros %}<div class="col-sm-6 col-xl-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}</div>
+  <div class="d-flex gap-2 mt-3"><button class="btn btn-primary">Pesquisar</button><a class="btn btn-outline-secondary" href="{% url 'voluntario_list' %}">Limpar filtros</a></div>
+</form>
+<p role="status">{{ total }} registro{{ total|pluralize }} encontrado{{ total|pluralize }}.</p>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Data</th><th>Hora</th><th>Voluntário</th><th>Local</th><th>Publicado</th><th>Ações</th></tr></thead>
+  <tbody>{% for registro in page_obj %}<tr>
+    <td>{{ registro.data|date:'d/m/Y' }}</td><td>{{ registro.hora|time:'H:i' }}</td><td>{{ registro.voluntario }}</td><td>{{ registro.local }}</td><td>{{ registro.publicado|yesno:'Sim,Não' }}</td>
+    <td class="text-nowrap">{% if perms.voluntarios.change_registrovoluntario %}<a class="btn btn-sm btn-outline-primary" href="{% url 'voluntario_update' registro.pk %}?{{ query }}">Editar</a>{% endif %}
+    {% if perms.voluntarios.delete_registrovoluntario %}<a class="btn btn-sm btn-outline-danger" href="{% url 'voluntario_delete' registro.pk %}?{{ query }}">Excluir</a>{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">Nenhum voluntário encontrado para os filtros informados.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% if page_obj.paginator.num_pages > 1 %}<nav aria-label="Paginação de voluntários" class="d-flex flex-wrap gap-3 align-items-center mt-3">
+  {% if page_obj.has_previous %}<a class="btn btn-outline-secondary" href="{% querystring page=page_obj.previous_page_number %}">Anterior</a>{% endif %}
+  <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a class="btn btn-outline-secondary" href="{% querystring page=page_obj.next_page_number %}">Próxima</a>{% endif %}
+</nav>{% endif %}
+{% endblock %}

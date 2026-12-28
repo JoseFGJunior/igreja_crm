@@ -20,7 +20,7 @@ from apps.membros.forms import VisitanteForm
 from apps.membros.forms import PedidoOracaoForm
 from apps.membros.models import AcompanhamentoVisitante
 from apps.membros.models import MensagemWhatsAppVisitante
-from apps.membros.models import Membro
+from apps.membros.models import Membro, GrupoMembro
 from apps.membros.models import VisitaVisitante
 from apps.mobile.models import PedidoOracao
 from apps.core.models import MensagemAniversario
@@ -146,8 +146,9 @@ def membro_list_view(request):
 
     pesquisa = request.GET.get('q', '').strip()
     status = request.GET.get('status', '').strip()
+    grupo_filtro = request.GET.get('grupo', '').strip()
 
-    membros = Membro.objects.filter(
+    membros = Membro.objects.select_related('grupo').filter(
         igreja=igreja
     ).order_by(
         'nome'
@@ -160,6 +161,13 @@ def membro_list_view(request):
     if status in dict(Membro.STATUS_CHOICES):
         membros = membros.filter(status=status)
 
+    if grupo_filtro == 'sem-grupo':
+        membros = membros.filter(grupo__isnull=True)
+    elif grupo_filtro:
+        if grupo_filtro.isdecimal() and len(grupo_filtro) <= 19 and int(grupo_filtro) <= 9223372036854775807:
+            membros = membros.filter(grupo_id=grupo_filtro)
+        else:
+            membros = membros.none()
     total_membros = membros.count()
     return render(
         request,
@@ -170,6 +178,8 @@ def membro_list_view(request):
             'pesquisa': pesquisa,
             'status': status,
             'status_choices': Membro.STATUS_CHOICES,
+            'grupos': GrupoMembro.objects.filter(igreja=igreja),
+            'grupo_filtro': grupo_filtro,
             'total_membros': total_membros,
         }
     )
@@ -183,7 +193,7 @@ def membro_create_view(request):
     if igreja is None:
         return redirect('dashboard')
 
-    form = MembroForm(request.POST or None, request.FILES or None)
+    form = MembroForm(request.POST or None, request.FILES or None, igreja=igreja)
 
     if request.method == 'POST' and form.is_valid():
         membro = form.save(commit=False)
@@ -220,7 +230,8 @@ def membro_update_view(request, pk):
     form = MembroForm(
         request.POST or None,
         request.FILES or None,
-        instance=membro
+        instance=membro,
+        igreja=igreja,
     )
 
     if request.method == 'POST' and form.is_valid():

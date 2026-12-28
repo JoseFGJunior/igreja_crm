@@ -1,0 +1,7 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between mb-4"><div><h4>Grupos de membros</h4><span class="text-muted">{{ igreja.nome }}</span></div><a class="btn btn-outline-secondary align-self-start" href="{% url 'membro_list' %}">Voltar aos membros</a></div>
+<p>Cadastre as opções usadas no campo Grupo. Desativar um grupo preserva os membros já vinculados e impede novas seleções.</p>
+{% if pode_editar %}<div class="card mb-4"><div class="card-body"><h5>{% if grupo %}Editar grupo{% else %}Novo grupo{% endif %}</h5><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-success" type="submit">Salvar grupo</button>{% if grupo %} <a class="btn btn-outline-secondary" href="{% url 'membro_grupos' %}">Cancelar</a>{% endif %}</form></div></div>{% endif %}
+<div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Grupo</th><th>Situação</th><th>Membros vinculados</th>{% if pode_editar %}<th>Ações</th>{% endif %}</tr></thead><tbody>{% for item in grupos %}<tr><td>{{ item.nome }}</td><td>{{ item.ativo|yesno:'Ativo,Inativo' }}</td><td>{{ item.total_membros }}</td>{% if pode_editar %}<td><a href="{% url 'membro_grupo_editar' item.pk %}">Editar</a></td>{% endif %}</tr>{% empty %}<tr><td colspan="4">Nenhum grupo cadastrado.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

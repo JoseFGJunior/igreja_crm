@@ -3,6 +3,7 @@ from django.utils import timezone
 from apps.core.models import TenantModel
 
 class ConfiguracaoApp(TenantModel):
+    palavra_automatica_inicio = models.DateField(default=timezone.localdate)
     ativo = models.BooleanField(default=False)
     nome_app = models.CharField(max_length=150, blank=True)
     nome_exibicao = models.CharField(max_length=150, blank=True)
@@ -103,6 +104,7 @@ class AcessoApp(TenantModel):
     CANAL_APP = 'app'
     CANAL_PORTAL = 'portal'
     CANAL_CHOICES = ((CANAL_APP, 'Aplicativo'), (CANAL_PORTAL, 'Portal'))
+    evento_id = models.UUIDField(null=True, blank=True, unique=True, editable=False)
     visitante_id = models.CharField(max_length=100, db_index=True)
     usuario = models.ForeignKey('accounts.Usuario', on_delete=models.SET_NULL, blank=True, null=True, related_name='acessos_app')
     canal = models.CharField(max_length=20, choices=CANAL_CHOICES, default=CANAL_APP)
@@ -121,3 +123,30 @@ class AcessoApp(TenantModel):
 
     def __str__(self):
         return f'{self.igreja} · {self.recurso or self.evento} · {self.acessado_em:%d/%m/%Y %H:%M}'
+
+
+class MensagemBiblicaDiaria(models.Model):
+    """Catálogo editorial compartilhado, sem informações privadas de igrejas."""
+    ordem = models.PositiveSmallIntegerField(unique=True)
+    tema = models.CharField(max_length=20, choices=[('MOTIVACAO', 'Motivação'), ('ESPERANCA', 'Esperança'), ('CONSOLO', 'Consolo')])
+    titulo = models.CharField(max_length=200)
+    referencia_biblica = models.CharField(max_length=255)
+    texto_biblico = models.TextField()
+    reflexao = models.TextField()
+    aplicacao = models.TextField()
+    oracao = models.TextField()
+
+    class Meta:
+        ordering = ('ordem',)
+        verbose_name = 'Mensagem bíblica automática'
+        verbose_name_plural = 'Mensagens bíblicas automáticas'
+        constraints = [models.CheckConstraint(condition=models.Q(ordem__gte=1, ordem__lte=1095), name='mobile_mensagem_ordem_1_1095')]
+
+    def __str__(self):
+        return f'{self.ordem} · {self.titulo}'
+
+from .escola_models import CursoBiblico, ModuloBiblico, LicaoBiblica, AlunoBiblico, SessaoBiblica, ProgressoBiblico, LimiteEscola
+
+from .escola_models import InscricaoBiblica
+
+from .escola_models import AtividadeBiblica, EncontroBiblico, PresencaBiblica

@@ -414,6 +414,8 @@ def fechamento_confirmar_view(request):
         messages.error(request, 'Competência inválida.')
         return redirect('financeiro_fechamento_mensal')
     with transaction.atomic():
+        from apps.igrejas.models import Igreja
+        Igreja.objects.select_for_update().get(pk=igreja.pk)
         fechamento = FechamentoFinanceiroMensal.objects.select_for_update().filter(igreja=igreja, competencia=competencia).first()
         if fechamento and fechamento.status == FechamentoFinanceiroMensal.STATUS_FECHADO:
             messages.error(request, 'Esta competência já está fechada.')
@@ -714,6 +716,8 @@ def entrada_update_view(request, pk):
         igreja=igreja,
         tipo=LancamentoFinanceiro.TIPO_ENTRADA
     )
+    if hasattr(entrada, 'contagem_arrecadacao'):
+        return redirect('financeiro_contagem_detail', pk=entrada.contagem_arrecadacao.pk)
     data_original = entrada.data
 
     form = EntradaFinanceiraForm(
@@ -760,6 +764,8 @@ def entrada_delete_view(request, pk):
         tipo=LancamentoFinanceiro.TIPO_ENTRADA
     )
 
+    if hasattr(entrada, 'contagem_arrecadacao'):
+        return redirect('financeiro_contagem_detail', pk=entrada.contagem_arrecadacao.pk)
     if request.method == 'POST':
         if bloquear_lancamento_em_mes_fechado(request, igreja, entrada.data):
             return redirect('financeiro_entrada_list')

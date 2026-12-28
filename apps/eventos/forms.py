@@ -7,11 +7,15 @@ class EventoForm(forms.ModelForm):
     class Meta:
         model = Evento
         fields = (
-            'titulo', 'descricao', 'data', 'hora_inicio', 'hora_fim',
-            'local', 'categoria', 'observacoes',
+            'titulo', 'dirigente', 'pregador', 'descricao', 'data', 'hora_inicio', 'hora_fim',
+            'local', 'categoria', 'observacoes', 'aprovacao_pastor', 'pagamento_taxa_confirmado',
         )
         widgets = {
+            'aprovacao_pastor': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'pagamento_taxa_confirmado': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'titulo': forms.TextInput(attrs={'class': 'form-control'}),
+            'dirigente': forms.TextInput(attrs={'class': 'form-control'}),
+            'pregador': forms.TextInput(attrs={'class': 'form-control'}),
             'descricao': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'data': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
             'hora_inicio': forms.TimeInput(format='%H:%M', attrs={'class': 'form-control', 'type': 'time'}),

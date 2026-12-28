@@ -1,0 +1,53 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<div class="mb-4"><h4 class="mb-1"><i class="bi bi-gift"></i> Aniversariantes para WhatsApp</h4><div class="text-muted">{{ igreja.nome }}</div></div>
+<div class="card shadow-sm mb-4"><div class="card-body"><form method="post" class="row g-3 align-items-end">{% csrf_token %}<input type="hidden" name="acao" value="gerar"><input type="hidden" name="pedido" value="{{ pedido }}">
+ <div class="col-md-4"><label class="form-label" for="{{ form.periodo.id_for_label }}">Período</label>{{ form.periodo }}{{ form.periodo.errors }}</div>
+ <div class="col-md-3"><label class="form-label" for="{{ form.data.id_for_label }}">Data de referência</label>{{ form.data }}{{ form.data.errors }}</div>
+ <div class="col-md-3"><div class="form-check mb-2">{{ form.visitantes }}<label class="form-check-label" for="{{ form.visitantes.id_for_label }}">Incluir visitantes</label></div></div>
+ <div class="col-md-2"><button class="btn btn-primary" type="submit">Gerar cartões</button></div>
+</form><p class="small text-muted mt-3 mb-0">A semana vai de segunda a domingo. Por padrão, são incluídos membros e congregados, com nome, categoria e dia/mês do aniversário. Os dados pertencem à igreja selecionada. Cada nova mensagem gerada usa o próximo versículo. Pré-visualizar, baixar e compartilhar novamente mantêm o versículo atual.</p></div></div>
+{% if selecionado %}
+ <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"><h5 class="mb-0">{{ selecionado.rows|length }} aniversariante{{ selecionado.rows|length|pluralize }} · {{ selecionado.start|date:'d/m/Y' }}{% if selecionado.period == 'semana' %} a {{ selecionado.end|date:'d/m/Y' }}{% endif %}</h5>{% if cartoes %}<span class="text-muted">{{ cartoes|length }} cartão{{ cartoes|length|pluralize }}</span>{% endif %}</div>
+ {% if cartoes %}<div class="alert alert-info">Compartilhe o cartão e escolha WhatsApp na lista de aplicativos. Se o navegador não permitir enviar a imagem, baixe o cartão e anexe no grupo ou contato. Você escolhe o destino e confirma o envio no WhatsApp.</div>{% else %}<div class="alert alert-light border">{% if selecionado.rows %}Clique em Gerar cartões para preparar a mensagem com o próximo versículo.{% else %}Nenhum aniversariante encontrado neste período. Você pode mudar a data de referência.{% endif %}</div>{% endif %}
+ <div class="row g-4">{% for cartao in cartoes %}<div class="col-xl-6"><article class="card shadow-sm h-100 birthday-card" data-url="{{ cartao.url }}" data-filename="{{ cartao.filename }}"><div class="card-header">Cartão {{ cartao.page }} de {{ cartoes|length }}</div><div class="card-body">
+  <img class="img-fluid rounded border d-block mx-auto birthday-image" style="max-height:680px" alt="Cartão de aniversário {{ cartao.page }} de {{ igreja.nome }}" src="{{ cartao.url }}" loading="lazy">
+  <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-success birthday-share" disabled><i class="bi bi-whatsapp"></i> Compartilhar no WhatsApp</button><a href="{{ cartao.url }}&baixar=1" class="btn btn-outline-primary" download="{{ cartao.filename }}"><i class="bi bi-download"></i> Baixar cartão</a></div>
+  <p class="small text-muted mt-2 birthday-status" role="status">Preparando a imagem para compartilhar…</p>
+  <label for="texto-cartao-{{ cartao.page }}" class="form-label">Mensagem para acompanhar a imagem</label><textarea class="form-control birthday-text" id="texto-cartao-{{ cartao.page }}" rows="8" readonly>{{ cartao.text }}</textarea>
+  <div class="d-flex flex-wrap gap-2 mt-2"><button type="button" class="btn btn-outline-secondary birthday-copy">Copiar mensagem</button><a class="btn btn-outline-success" href="{{ cartao.whatsapp }}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp com o texto</a></div>
+ </div></article></div>{% endfor %}</div>
+{% else %}<div class="alert alert-warning">Confira o período e a data informados para gerar os cartões.</div>{% endif %}
+<div class="card shadow-sm mt-4"><div class="card-body"><h5>Logo da igreja</h5>{% if logo %}<img src="{{ logo.url }}" alt="Logo de {{ igreja.nome }}" style="max-width:180px;max-height:140px" class="d-block mb-3">{% else %}<p class="text-muted">A igreja ainda não tem logo cadastrada. Os cartões podem ser gerados com o símbolo de presente.</p>{% endif %}
+{% if pode_logo %}<details><summary class="text-primary">Cadastrar ou trocar a logo</summary><form method="post" enctype="multipart/form-data" class="mt-3">{% csrf_token %}<input type="hidden" name="acao" value="logo"><label class="form-label" for="{{ logo_form.logo.id_for_label }}">{{ logo_form.logo.label }}</label>{{ logo_form.logo }}{{ logo_form.logo.errors }}<p class="small text-muted mt-2">PNG, JPG ou WebP, até 5 MB. A imagem será salva no cadastro da igreja e usada também no aplicativo.</p><button class="btn btn-outline-primary" type="submit">Salvar logo da igreja</button></form></details>{% endif %}
+</div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+ const cards = [...document.querySelectorAll('.birthday-card')];
+ for (const card of cards) {
+  const status = card.querySelector('.birthday-status');
+  const button = card.querySelector('.birthday-share');
+  const text = card.querySelector('.birthday-text');
+  let file;
+  fetch(card.dataset.url, {credentials:'same-origin',cache:'no-store'})
+   .then(response => {if (!response.ok) throw new Error(); return response.blob();})
+   .then(blob => {if(blob.type!=='image/png')throw new Error();file=new File([blob],card.dataset.filename,{type:'image/png'});button.disabled=false;status.textContent='Imagem pronta. Escolha WhatsApp ao compartilhar.';})
+   .catch(() => {status.textContent='Não foi possível preparar a imagem. Atualize a página e confirme que você está conectado. Depois, use Baixar cartão para salvar e anexar no WhatsApp.';});
+  button.addEventListener('click', async () => {
+   if (!file || !navigator.share || !navigator.canShare || !navigator.canShare({files:[file]})) {
+    status.textContent='Este navegador não permite compartilhar a imagem diretamente. Use Baixar cartão e anexe o arquivo no WhatsApp. Você também pode copiar a mensagem abaixo.';
+    return;
+   }
+   try {await navigator.share({files:[file],text:text.value,title:'Aniversariantes da igreja'});status.textContent='Compartilhamento aberto. O envio é confirmado no aplicativo escolhido.';}
+   catch(error) {status.textContent=error.name==='AbortError'?'Compartilhamento cancelado.':'Não foi possível abrir o compartilhamento. Baixe o cartão e anexe no WhatsApp.';}
+  });
+  card.querySelector('.birthday-copy').addEventListener('click', async () => {
+   try {await navigator.clipboard.writeText(text.value);status.textContent='Mensagem copiada. Cole junto da imagem no WhatsApp.';}
+   catch(error) {text.focus();text.select();status.textContent='Selecione e copie o texto para colar no WhatsApp.';}
+  });
+ }
+})();
+</script>
+{% endblock %}

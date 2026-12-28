@@ -15,6 +15,21 @@
     <div class="col-sm-6 col-xl-3"><div class="card card-dashboard shadow-sm h-100"><div class="card-body"><h6>Eventos distintos</h6><h2 class="text-warning">{{ eventos_distintos }}</h2></div></div></div>
 </div>
 
+<div class="card shadow-sm mb-4"><div class="card-body">
+    <h5 class="mb-3">Palavra do Dia — cliques e ações</h5>
+    <div class="row g-3">
+        {% for item in palavra_metricas %}
+        <div class="col-sm-6 col-xl-3"><div class="border rounded p-3 h-100">
+            <h6>{{ item.titulo }}</h6><h2 class="text-primary">{{ item.total }}</h2>
+            <span class="text-muted">Hoje: {{ item.hoje }}</span>
+        </div></div>
+        {% endfor %}
+    </div>
+    <p class="text-muted small mt-3 mb-0">Os cliques registram o uso dos botões. O aplicativo não confirma o envio dentro do WhatsApp. Cópias concluídas indicam que o texto foi copiado.</p>
+</div></div>
+
+{% include "mobile/acessos_mensais.html" %}
+
 <div class="row g-4 mb-4">
     <div class="col-lg-5">
         <div class="card shadow-sm h-100"><div class="card-body">

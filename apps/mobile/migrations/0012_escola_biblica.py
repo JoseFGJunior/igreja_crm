@@ -1,0 +1,18 @@
+from django.db import migrations, models
+import django.db.models.deletion
+
+class Migration(migrations.Migration):
+    dependencies = [('mobile','0011_acessoapp_evento_id')]
+    operations = [
+        migrations.CreateModel(name='CursoBiblico',fields=[('id',models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),('slug',models.SlugField(unique=True)),('titulo',models.CharField(max_length=200)),('descricao',models.TextField()),('ativo',models.BooleanField(default=True))],options={}),
+        migrations.CreateModel(name='ModuloBiblico',fields=[('id',models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),('curso',models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='modulos', to='mobile.cursobiblico')),('titulo',models.CharField(max_length=200)),('descricao',models.TextField()),('referencia',models.CharField(max_length=200)),('ordem',models.PositiveIntegerField())],options={'ordering': ['ordem', 'id']}),
+        migrations.CreateModel(name='LicaoBiblica',fields=[('id',models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),('modulo',models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='licoes', to='mobile.modulobiblico')),('titulo',models.CharField(max_length=200)),('ordem',models.PositiveIntegerField()),('conteudo',models.JSONField(default=dict))],options={'ordering': ['ordem', 'id']}),
+        migrations.CreateModel(name='AlunoBiblico',fields=[('id',models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),('igreja',models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='igrejas.igreja')),('nome',models.CharField(max_length=150)),('usuario',models.CharField(max_length=40)),('senha',models.CharField(max_length=128)),('criado_em',models.DateTimeField(auto_now_add=True))],options={}),
+        migrations.CreateModel(name='SessaoBiblica',fields=[('id',models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),('aluno',models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='mobile.alunobiblico')),('token_hash',models.CharField(max_length=64, unique=True)),('expira_em',models.DateTimeField(db_index=True))],options={}),
+        migrations.CreateModel(name='ProgressoBiblico',fields=[('id',models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),('aluno',models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='mobile.alunobiblico')),('licao',models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='mobile.licaobiblica')),('concluido_em',models.DateTimeField(auto_now_add=True))],options={}),
+        migrations.CreateModel(name='LimiteEscola',fields=[('chave',models.CharField(max_length=64, primary_key=True, serialize=False)),('tentativas',models.PositiveIntegerField(default=0)),('expira_em',models.DateTimeField(db_index=True))],options={}),
+        migrations.AddConstraint(model_name='modulobiblico',constraint=models.UniqueConstraint(fields=['curso', 'ordem'],name='escola_modulo_ordem')),
+        migrations.AddConstraint(model_name='licaobiblica',constraint=models.UniqueConstraint(fields=['modulo', 'ordem'],name='escola_licao_ordem')),
+        migrations.AddConstraint(model_name='alunobiblico',constraint=models.UniqueConstraint(fields=['igreja', 'usuario'],name='escola_aluno_usuario')),
+        migrations.AddConstraint(model_name='progressobiblico',constraint=models.UniqueConstraint(fields=['aluno', 'licao'],name='escola_progresso_unico'))
+    ]

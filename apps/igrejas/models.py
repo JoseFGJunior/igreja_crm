@@ -19,6 +19,8 @@ class Igreja(models.Model):
         unique=True
     )
 
+    instagram = models.URLField(blank=True, max_length=255, help_text='Instagram público da igreja, usado no compartilhamento da Palavra do Dia.')
+
     ativa = models.BooleanField(
         default=True
     )

@@ -13,7 +13,10 @@
                 <details class="sidebar-section" open>
                     <summary class="nav-link sidebar-section-toggle text-white"><i class="bi bi-folder2-open"></i> Secretaria</summary>
                     <div class="sidebar-section-items">
+                        {% if perms.core.view_sessaoadministrativa %}<a href="{% url 'sessoes:list' %}" class="nav-link text-white"><i class="bi bi-journal-text"></i> Sessões Administrativas</a>{% endif %}
                         <a href="{% url 'dashboard' %}" class="nav-link text-white"><i class="bi bi-speedometer2"></i> Painel de Controle</a>
+                        {% if perms.membros.view_membro %}<a href="{% url 'aniversarios_compartilhar' %}" class="nav-link text-white"><i class="bi bi-gift"></i> Aniversariantes</a>{% endif %}
+                        {% if perms.membros.view_membro %}<a href="{% url 'gestao_ebd' %}" class="nav-link text-white"><i class="bi bi-mortarboard"></i> Gestão de EBD</a>{% endif %}
                         {% if perms.mobile.view_mensagemapp %}<a href="{% url 'mensagem_dashboard' %}" class="nav-link text-white"><i class="bi bi-chat-square-text"></i> Mensagens</a>{% endif %}
                         {% if perms.mobile.view_acessoapp %}<a href="{% url 'acesso_dashboard' %}" class="nav-link text-white"><i class="bi bi-bar-chart-line"></i> Acessos do aplicativo</a>{% endif %}
                         {% if perms.membros.view_membro or perms.membros.add_membro or perms.membros.change_membro or perms.membros.delete_membro %}
@@ -55,6 +58,7 @@
                                 <a href="{% url 'financeiro_entrada_list' %}" class="nav-link text-white"><i class="bi bi-arrow-down-circle"></i> Entradas</a>
                                 <a href="{% url 'financeiro_conta_pagar_list' %}" class="nav-link text-white"><i class="bi bi-arrow-up-circle"></i> Contas a pagar</a>
                             {% endif %}
+                            {% if perms.financeiro.view_lancamentofinanceiro or perms.financeiro.add_lancamentofinanceiro %}<a href="{% if perms.financeiro.view_lancamentofinanceiro %}{% url 'financeiro_contagem_list' %}{% else %}{% url 'financeiro_contagem_create' %}{% endif %}" class="nav-link text-white"><i class="bi bi-cash-coin"></i> Contagem de Dízimos e Ofertas</a>{% endif %}
                             {% if perms.financeiro.view_fechamentofinanceiromensal %}<a href="{% url 'financeiro_fechamento_mensal' %}" class="nav-link text-white"><i class="bi bi-calendar-check"></i> Fechamento mensal</a>{% endif %}
                         {% else %}
                             <a href="{% url 'financeiro_dashboard' %}" class="nav-link text-white"><i class="bi bi-lock"></i> Plano completo</a>
@@ -62,6 +66,14 @@
                     </div>
                 </details>
             </li>
+            {% if perms.voluntarios.view_registrovoluntario or perms.voluntarios.add_registrovoluntario %}
+            <li class="nav-item">
+                <details class="sidebar-section" open>
+                    <summary class="nav-link sidebar-section-toggle text-white"><i class="bi bi-person-heart"></i> Voluntários</summary>
+                    <div class="sidebar-section-items"><a href="{% if perms.voluntarios.view_registrovoluntario %}{% url 'voluntario_list' %}{% else %}{% url 'voluntario_create' %}{% endif %}" class="nav-link text-white">Controle de Voluntários</a></div>
+                </details>
+            </li>
+            {% endif %}
         </ul>
     </nav>
 </aside>

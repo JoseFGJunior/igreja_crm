@@ -1,0 +1,78 @@
+<section class="ep-voluntarios" data-ep-voluntarios data-tenant="{{ igreja.slug }}" data-endpoint="{% url 'mobile_api:voluntarios' %}">
+  <h2>Escala de Voluntários</h2>
+  <p>Acompanhe quem está servindo em nossa igreja.</p>
+  <div class="ep-voluntarios-filtros" role="group" aria-label="Período da escala">
+    <button type="button" data-periodo="semana" aria-pressed="true">Esta Semana</button>
+    <button type="button" data-periodo="mes" aria-pressed="false">Este Mês</button>
+    <button type="button" data-atualizar>Atualizar</button>
+  </div>
+  <p data-status role="status" aria-live="polite">Carregando voluntários…</p>
+  <div class="ep-voluntarios-registros" data-registros></div>
+</section>
+<style>
+.ep-voluntarios{padding:24px 0;color:var(--navy,#123b35)}.ep-voluntarios h2{font-size:25px;margin:0 0 8px}.ep-voluntarios>p{font-size:14px;line-height:1.6}.ep-voluntarios-filtros{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}.ep-voluntarios button{border:1px solid var(--navy,#123b35);border-radius:8px;padding:11px 16px;background:#fff;color:var(--navy,#123b35);font:inherit;font-size:14px;cursor:pointer}.ep-voluntarios button[aria-pressed=true]{background:var(--navy,#123b35);color:#fff}.ep-voluntarios button:focus-visible{outline:3px solid #d5a328;outline-offset:3px}.ep-voluntarios-registros{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.ep-voluntarios article{padding:20px;border:1px solid #dce4e7;border-radius:12px;background:#f6f9fa;overflow-wrap:anywhere}.ep-voluntarios h3{font-size:16px;line-height:1.5;margin:0 0 12px}.ep-voluntarios article p{font-size:14px;line-height:1.6;margin:6px 0;color:#253c46}
+</style>
+<script>
+(() => {
+  const root = document.querySelector('[data-ep-voluntarios]');
+  if (!root) return;
+  const status = root.querySelector('[data-status]');
+  const list = root.querySelector('[data-registros]');
+  const buttons = root.querySelectorAll('[data-periodo]');
+  let periodo = 'semana';
+  let current;
+  async function carregar() {
+    if (current) current.abort();
+    const controller = new AbortController();
+    current = controller;
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    root.setAttribute('aria-busy', 'true');
+    status.textContent = 'Carregando voluntários…';
+    list.replaceChildren();
+    try {
+      if (!root.dataset.tenant) throw new Error('Igreja indisponível');
+      let page = 1;
+      const registros = [];
+      while (page !== null) {
+        const params = new URLSearchParams({tenant: root.dataset.tenant, periodo, page: String(page)});
+        const response = await fetch(root.dataset.endpoint + '?' + params, {signal: controller.signal});
+        if (!response.ok) throw new Error('Consulta indisponível');
+        const payload = await response.json();
+        if (!Array.isArray(payload.registros) || (payload.proxima_pagina !== null && (!Number.isInteger(payload.proxima_pagina) || payload.proxima_pagina <= page))) throw new Error('Resposta inválida');
+        registros.push(...payload.registros);
+        page = payload.proxima_pagina;
+      }
+      if (current !== controller) return;
+      const dias = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+      registros.forEach(item => {
+        const card = document.createElement('article');
+        const title = document.createElement('h3');
+        const [ano, mes, dia] = item.data.split('-').map(Number);
+        title.textContent = dias[new Date(ano, mes - 1, dia, 12).getDay()] + ' — ' + item.data.split('-').reverse().join('/');
+        card.appendChild(title);
+        [['Horário',item.hora],['Voluntário',item.voluntario],['Local',item.local]].forEach(([label,value]) => {
+          const line = document.createElement('p');
+          line.textContent = label + ': ' + value;
+          card.appendChild(line);
+        });
+        list.appendChild(card);
+      });
+      status.textContent = registros.length ? registros.length + ' registro(s) no período.' : 'Nenhum voluntário publicado neste período.';
+    } catch (error) {
+      if (current === controller) status.textContent = 'Não foi possível carregar os voluntários. Verifique sua conexão e toque em Atualizar para tentar novamente.';
+    } finally {
+      clearTimeout(timeout);
+      if (current === controller) root.setAttribute('aria-busy', 'false');
+    }
+  }
+  buttons.forEach(button => button.addEventListener('click', () => {
+    periodo = button.dataset.periodo;
+    buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    carregar();
+  }));
+  root.querySelector('[data-atualizar]').addEventListener('click', carregar);
+  document.addEventListener('voluntarios:abrir', carregar);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) carregar(); });
+  carregar();
+})();
+</script>

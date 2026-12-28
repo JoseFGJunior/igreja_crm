@@ -1,0 +1,2 @@
+{% extends 'base/base.html' %}
+{% block content %}<h4>Comprovante temporariamente indisponível</h4><p>A contagem #{{ registro.pk }} e a entrada financeira permanecem registradas. Tentar novamente não gera outra entrada.</p><a class="btn btn-primary" href="{% url 'financeiro_contagem_png' registro.pk %}">Tentar gerar novamente</a> <a class="btn btn-outline-secondary" href="{% url 'financeiro_contagem_detail' registro.pk %}">Voltar à contagem</a>{% endblock %}

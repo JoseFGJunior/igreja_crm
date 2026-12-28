@@ -1,4 +1,5 @@
 from django.urls import path
+from . import contagem_views as contagem
 
 from apps.financeiro.views import categoria_entrada_create_view
 from apps.financeiro.views import categoria_entrada_list_view
@@ -27,6 +28,12 @@ from apps.financeiro.views import fechamento_configurar_saldo_inicial_view
 
 
 urlpatterns = [
+    path('contagens/', contagem.historico, name='financeiro_contagem_list'),
+    path('contagens/nova/', contagem.nova, name='financeiro_contagem_create'),
+    path('contagens/<int:pk>/', contagem.detalhe, name='financeiro_contagem_detail'),
+    path('contagens/<int:pk>/comprovante.png', contagem.comprovante, name='financeiro_contagem_png'),
+    path('contagens/<int:pk>/cancelar/', contagem.cancelar, name='financeiro_contagem_cancel'),
+
 
     path(
         '',

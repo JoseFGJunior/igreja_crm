@@ -1,0 +1,28 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-4"><div><h4>Contagem de Dízimos e Ofertas</h4><span class="text-muted">{{ igreja.nome }}</span></div>{% if perms.financeiro.view_lancamentofinanceiro %}<a class="btn btn-outline-secondary align-self-start" href="{% url 'financeiro_contagem_list' %}">Histórico de contagens</a>{% endif %}</div>
+<div class="card shadow-sm"><div class="card-body">
+<p class="text-muted">Conte as cédulas do gazofilácio. Os valores serão conferidos antes da confirmação e do lançamento no financeiro.</p>
+<form method="post" id="form-contagem">{% csrf_token %}{{ form.operacao }}{{ form.operacao.errors }}
+{% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+<div class="row g-3 mb-4"><div class="col-md-4">{{ form.data_arrecadacao.label_tag }}{{ form.data_arrecadacao }}{{ form.data_arrecadacao.errors }}</div><div class="col-md-8">{{ form.conferido_por.label_tag }}{{ form.conferido_por }}{{ form.conferido_por.errors }}</div></div>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Cédula ilustrativa</th><th>Valor</th><th style="min-width:180px">Quantidade</th><th class="text-end">Subtotal</th></tr></thead><tbody>
+{% for linha in form.linhas %}<tr data-cedula="{{ linha.valor }}"><td><svg role="img" aria-label="Cédula ilustrativa de {{ linha.valor }} reais" viewBox="0 0 150 65" width="120" height="52"><rect x="2" y="2" width="146" height="61" rx="7" fill="{{ linha.cor }}"/><rect x="8" y="8" width="134" height="49" rx="5" fill="none" stroke="#ffffff" opacity=".65"/><circle cx="39" cy="32" r="16" fill="#ffffff" opacity=".2"/><text x="20" y="41" fill="white" font-size="26" font-weight="bold">{{ linha.valor }}</text><text x="72" y="27" fill="white" font-size="12">REAIS</text><text x="70" y="45" fill="white" font-size="8">ILUSTRATIVA</text></svg></td><td class="text-nowrap">R$ {{ linha.valor }},00</td><td><div class="input-group"><button class="btn btn-outline-secondary" type="button" data-delta="-1" aria-label="Diminuir quantidade de {{ linha.valor }} reais">−</button>{{ linha.campo }}<button class="btn btn-outline-secondary" type="button" data-delta="1" aria-label="Aumentar quantidade de {{ linha.valor }} reais">+</button></div>{{ linha.campo.errors }}</td><td class="text-end text-nowrap"><output class="subtotal" aria-label="Subtotal de {{ linha.valor }} reais">R$ 0,00</output></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="row g-3 my-3 p-3 rounded" style="background:#eaf1f8"><div class="col-md-6">Total de cédulas<strong class="d-block fs-3" id="total-cedulas">0</strong></div><div class="col-md-6 text-md-end">Valor total arrecadado<strong class="d-block fs-3 text-success" id="total-valor" aria-live="polite">R$ 0,00</strong></div></div>
+<p id="erro-quantidades" class="text-danger" role="alert" hidden>Informe quantidades inteiras não negativas e respeite o limite financeiro.</p>
+{{ form.observacoes.label_tag }}{{ form.observacoes }}{{ form.observacoes.errors }}
+<div class="d-flex gap-2 flex-wrap justify-content-end mt-4"><button class="btn btn-outline-secondary" type="reset">Limpar</button><button class="btn btn-primary" id="conferir-contagem" type="submit" name="acao" value="conferir">Conferir e continuar</button></div>
+</form></div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+const form=document.getElementById('form-contagem'),linhas=[...form.querySelectorAll('[data-cedula]')];
+const moeda=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+function atualizar(){let total=0,quantidade=0,valido=true;for(const linha of linhas){const input=linha.querySelector('input'),texto=input.value;const q=Number(texto);const ok=/^\d+$/.test(texto)&&Number.isSafeInteger(q)&&q>=0&&q<=2147483647;input.setCustomValidity(ok?'':'Informe uma quantidade inteira não negativa.');valido=valido&&ok;const subtotal=ok?q*Number(linha.dataset.cedula):0;quantidade+=ok?q:0;total+=subtotal;linha.querySelector('.subtotal').textContent=moeda.format(subtotal);}valido=valido&&total<=9999999999.99;document.getElementById('total-cedulas').textContent=quantidade.toLocaleString('pt-BR');document.getElementById('total-valor').textContent=moeda.format(total);document.getElementById('erro-quantidades').hidden=valido;document.getElementById('conferir-contagem').disabled=!valido||total<=0;}
+for(const linha of linhas){linha.querySelector('input').addEventListener('input',atualizar);for(const botao of linha.querySelectorAll('[data-delta]'))botao.addEventListener('click',()=>{const input=linha.querySelector('input'),q=Number(input.value);input.value=String(Math.max(0,Math.min(2147483647,(Number.isSafeInteger(q)?q:0)+Number(botao.dataset.delta))));atualizar();});}
+form.addEventListener('reset',()=>setTimeout(atualizar,0));atualizar();
+})();
+</script>
+{% endblock %}

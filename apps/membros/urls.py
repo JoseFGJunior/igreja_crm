@@ -1,4 +1,5 @@
 from django.urls import path
+from .grupos import grupos_view
 
 from apps.membros.views import membro_create_view
 from apps.membros.views import membro_delete_view
@@ -19,6 +20,8 @@ from apps.membros.views import pedido_oracao_list_view, pedido_oracao_create_vie
 
 
 urlpatterns = [
+    path('grupos/', grupos_view, name='membro_grupos'),
+    path('grupos/<int:pk>/editar/', grupos_view, name='membro_grupo_editar'),
 
     path(
         '',

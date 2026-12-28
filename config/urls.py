@@ -49,6 +49,8 @@ urlpatterns = [
         include('apps.mobile.dashboard_urls')
     ),
 
+    path('voluntarios/', include('apps.voluntarios.urls')),
+
     path('<slug:slug>/', include('apps.portal.urls')),
 
 ]

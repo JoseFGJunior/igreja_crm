@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.exceptions import ValidationError
 from django.conf import settings
 
 from apps.core.models import TenantModel
@@ -169,6 +170,11 @@ class LancamentoFinanceiro(TenantModel):
     def __str__(self):
         return f'{self.data:%d/%m/%Y} - {self.descricao} - {self.valor}'
 
+    def save(self, *args, **kwargs):
+        if self.pk and self.__class__.objects.filter(pk=self.pk, contagem_arrecadacao__isnull=False).exists():
+            raise ValidationError('Esta entrada pertence a uma contagem. Use o cancelamento da contagem para estornar.')
+        return super().save(*args, **kwargs)
+
     @property
     def parcela_display(self):
         if not self.numero_parcela or not self.total_parcelas:
@@ -217,3 +223,6 @@ class FechamentoFinanceiroMensal(TenantModel):
 
     def __str__(self):
         return f'{self.igreja} - {self.competencia:%m/%Y}'
+
+
+from .contagem_models import ContagemArrecadacao

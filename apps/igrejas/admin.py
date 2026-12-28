@@ -1,9 +1,11 @@
 from django.contrib import admin
 from apps.igrejas.models import Igreja
+from .forms import IgrejaAdminForm
 
 
 @admin.register(Igreja)
 class IgrejaAdmin(admin.ModelAdmin):
+    form = IgrejaAdminForm
 
     list_display = (
         'id',
